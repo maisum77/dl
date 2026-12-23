@@ -1,0 +1,66 @@
+{
+ "args": {
+  "data_dir": "data/model_b",
+  "out_dir": "runs/B/seed43",
+  "base_model": "distilbert-base-uncased",
+  "seed": 43,
+  "epochs": 4,
+  "lr": 5e-05,
+  "bs": 32,
+  "max_len": 128,
+  "class_weight": true
+ },
+ "labels": [
+  "archive.compress",
+  "fs.copy_move",
+  "fs.create",
+  "fs.delete",
+  "fs.list",
+  "fs.permissions",
+  "fs.search",
+  "fs.usage",
+  "proc.kill",
+  "proc.metrics",
+  "text.search",
+  "text.transform",
+  "text.view"
+ ],
+ "log": [
+  {
+   "epoch": 1,
+   "train_loss": 1.3741018117043493,
+   "train_acc": 0.5629595936623455,
+   "val_loss": 0.8808861374855042,
+   "val_acc": 0.7164009111617312,
+   "sec": 129.8061592578888
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.4992686113602885,
+   "train_acc": 0.8016071563945114,
+   "val_loss": 0.6141056418418884,
+   "val_acc": 0.8230827638572513,
+   "sec": 132.00387406349182
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.3315941892907709,
+   "train_acc": 0.858236676521871,
+   "val_loss": 0.6078484058380127,
+   "val_acc": 0.8211845102505695,
+   "sec": 131.30512690544128
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.23368112367293534,
+   "train_acc": 0.8950799787734061,
+   "val_loss": 0.6002280712127686,
+   "val_acc": 0.8314350797266514,
+   "sec": 132.15753889083862
+  }
+ ],
+ "best_val_acc": 0.8314350797266514,
+ "params": 66963469,
+ "train_time_s": 525.2726991176605,
+ "device": "mps"
+}

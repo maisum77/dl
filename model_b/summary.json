@@ -1,0 +1,24 @@
+{
+ "intents": 13,
+ "dropped_small_intents": [],
+ "train": 13191,
+ "val_in": 2634,
+ "val_oos": 206,
+ "test_in": 2644,
+ "test_oos": 185,
+ "train_per_intent": {
+  "fs.search": 3993,
+  "text.transform": 2010,
+  "text.search": 1604,
+  "fs.delete": 1159,
+  "fs.permissions": 1142,
+  "fs.copy_move": 1065,
+  "fs.list": 574,
+  "text.view": 537,
+  "archive.compress": 519,
+  "fs.create": 273,
+  "fs.usage": 191,
+  "proc.metrics": 74,
+  "proc.kill": 50
+ }
+}

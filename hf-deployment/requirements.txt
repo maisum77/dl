@@ -1,0 +1,6 @@
+# The Space runs on ZeroGPU, which supports torch 2.13.0 (see Space CONFIG_ERROR list).
+# Local inference was verified with torch 2.16.0; the app uses only standard APIs.
+torch==2.13.0
+transformers==5.27.1
+safetensors>=0.4.0
+gradio>=4.44,<7

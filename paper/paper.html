@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intent Classification and Out-of-Scope Detection for a Local OS Assistant</title>
+<style>
+  @page { size: letter; margin: 0.68in 0.68in 0.75in 0.68in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.35pt;
+    line-height: 1.215;
+    color: #111;
+    text-rendering: optimizeLegibility;
+  }
+  .titleblock { text-align: center; padding: 0 0.35in; }
+  h1.title { font-size: 21pt; font-weight: 400; letter-spacing: 0.2pt; line-height: 1.12; margin: 0 0 10pt 0; }
+  .authors { font-size: 10.5pt; line-height: 1.35; margin-bottom: 2pt; }
+  .affil { font-size: 9pt; font-style: italic; margin-bottom: 12pt; }
+  .abstract {
+    margin: 0 0.45in 8pt 0.45in;
+    font-size: 8.9pt;
+    line-height: 1.24;
+    text-align: justify;
+  }
+  .abstract .lead { font-weight: bold; font-style: italic; }
+  .keywords { margin: 0 0.45in 14pt 0.45in; font-size: 8.9pt; text-align: justify; }
+  .keywords .lead { font-weight: bold; font-style: italic; }
+  .body { column-count: 2; column-gap: 0.24in; column-fill: balance; text-align: justify; hyphens: auto; }
+  h2 {
+    font-size: 9.4pt; font-weight: 400; font-variant: small-caps; letter-spacing: 0.3pt;
+    text-align: center; margin: 9pt 0 4pt 0; break-after: avoid;
+  }
+  h3 { font-size: 9.2pt; font-weight: 400; font-style: italic; text-align: left; margin: 6pt 0 2pt 0; break-after: avoid; }
+  p { margin: 0 0 3.2pt 0; text-indent: 0.2in; orphans: 2; widows: 2; }
+  p.noindent, p.first { text-indent: 0; }
+  ul, ol { margin: 2pt 0 4pt 0; padding-left: 0.2in; }
+  li { margin-bottom: 1.8pt; }
+  .wide { column-span: all; }
+  figure { margin: 5pt 0 7pt 0; break-inside: avoid; text-align: center; }
+  figure img { width: 100%; height: auto; }
+  figcaption { font-size: 7.9pt; line-height: 1.18; text-align: justify; margin-top: 2pt; }
+  figcaption .fignum { font-variant: small-caps; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.55pt; line-height: 1.16; margin: 2pt 0 7pt 0; break-inside: avoid; }
+  table.widetab { font-size: 7.7pt; }
+  caption { caption-side: top; font-size: 7.9pt; font-variant: small-caps; text-align: center; padding-bottom: 2.5pt; }
+  thead th { border-top: 1.1pt solid #000; border-bottom: 0.55pt solid #000; font-weight: normal; padding: 2.2pt 2.5pt; text-align: center; }
+  tbody td { padding: 1.9pt 2.5pt; text-align: center; }
+  tbody tr:last-child td { border-bottom: 1.1pt solid #000; }
+  tbody td.l, thead th.l { text-align: left; }
+  tr.rule td { border-top: 0.5pt solid #000; }
+  .eq { text-align: center; margin: 3pt 0 4pt 0; font-size: 9.2pt; }
+  .eq .num { float: right; }
+  .refs { font-size: 7.5pt; line-height: 1.15; }
+  .refs ol { padding-left: 0.24in; margin: 2pt 0 0 0; }
+  .refs li { margin-bottom: 2.6pt; text-align: justify; }
+  .small { font-size: 8.2pt; }
+  code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 8.1pt; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="titleblock">
+  <h1 class="title">Intent Classification and Out-of-Scope Detection for a Local OS Assistant: A Comparative Study of Classical, Convolutional, Recurrent, and Transformer Models</h1>
+  <div class="authors">Maisum Abbas, Muhammad Aon Raffay, Muhammad Umair Nadeem, and Qasim Shakeel</div>
+  <div class="affil">Department of Computer Science &middot; CS455 Deep Learning &middot; Pakistan</div>
+</div>
+
+<div class="abstract">
+  <span class="lead">Abstract&mdash;</span>Local operating-system assistants must map free-form requests onto a small set of executable intents and recognise when a request lies outside that set. We report a controlled study on two datasets: the CLINC150 public intent benchmark (Task A) and an audited Linux command dataset with 13 intents (Task B). We compare a TF-IDF logistic-regression reference, a fastText-style ANN, a one-dimensional CNN, a BiLSTM, and a fine-tuned DistilBERT, each over three seeds, and evaluate three out-of-scope (OOS) scores&mdash;maximum softmax probability (MSP), temperature-scaled MSP, and energy&mdash;together with dynamic INT8 quantisation. On Task A, DistilBERT is best (accuracy 0.958&plusmn;0.001, macro-F1 0.958&plusmn;0.001, energy AUROC 0.969&plusmn;0.001) and meets the project's accuracy and AUROC targets. On Task B, every neural model plateaus near 0.84 accuracy; the selected seed-44 DistilBERT reaches 0.8446 accuracy and 0.8025 macro-F1, below the 0.95 target. Energy scoring is the strongest OOS score (AUROC 0.899 on Task B), but its OOS-F1 is only 0.50, so we deploy it as an advisory warning rather than a verified rejection mechanism. INT8 halves checkpoint size (255 to 132 MB) yet is roughly 48&times; slower on CPU (6.3 to 301 ms p50), making FP32 preferable for CPU serving. The final model is deployed as a Gradio application on Hugging Face Spaces.
+</div>
+
+<div class="keywords">
+  <span class="lead">Index Terms&mdash;</span>Intent classification, out-of-scope detection, DistilBERT, energy score, calibration, dynamic quantisation, Linux command dataset, model deployment.
+</div>
+
+<div class="body">
+
+<h2>I. Introduction</h2>
+
+<p class="first">A local operating-system assistant receives natural-language requests such as &ldquo;find every log file older than seven days&rdquo; and must translate them into an executable action. Two problems are entangled in this step. The first is <em>intent classification</em>: choosing among a fixed set of supported actions. The second is <em>out-of-scope (OOS) detection</em>: recognising that a request does not belong to any supported action, so that the assistant can ask for clarification or decline instead of confidently running the wrong command. The second problem is the more safety-critical one, because a misclassified destructive command (for example, deleting files when the user asked to list them) has consequences that a wrong chatbot answer does not.</p>
+
+<p>This paper reports a comparative study of both problems on two complementary settings. <strong>Task A</strong> is the public CLINC150 intent benchmark [3], which provides 150 in-scope intents and a dedicated OOS class. <strong>Task B</strong> is an audited Linux OS-command dataset built for this project, with 13 in-scope intents ranging from file-system operations to process management. Task A measures whether a method generalises on a standard benchmark; Task B measures whether it survives a realistic, imbalanced, application-specific distribution. Keeping the same evaluation protocol across both is deliberate: it exposes the gap between benchmark performance and deployment performance.</p>
+
+<p>We compare five model families&mdash;TF-IDF logistic regression [4], a fastText-style ANN [4], a one-dimensional CNN [5], a BiLSTM [6], and a fine-tuned DistilBERT [2]&mdash;each over three seeds (42, 43, 44) where the model supports stochastic training. For each run we evaluate three OOS scores: raw maximum softmax probability (MSP) [9], temperature-scaled MSP [7], and the energy score [8]. Thresholds are selected on validation data to maximise OOS-F1, never on test data. We additionally measure dynamic INT8 quantisation [13] and deploy the best Task-B checkpoint as a Gradio [12] application on Hugging Face Spaces [11].</p>
+
+<p>The main contributions of this work are:</p>
+<ul>
+  <li>A reproducible Linux-command data pipeline that derives intent labels from the reference command, removes cross-split duplicates and near-duplicates (TF-IDF cosine &ge; 0.90), and keeps OOS examples out of training.</li>
+  <li>A controlled comparison of classical, convolutional, recurrent, and transformer models on two tasks under identical splits, seeds, OOS scoring, and calibration metrics.</li>
+  <li>An honest characterisation of where the approach works (Task A: 0.958 accuracy, 0.969 energy AUROC) and where it does not (Task B: 0.8446 accuracy, 0.50 OOS-F1 at deployment).</li>
+  <li>An efficiency study showing that dynamic INT8 quantisation is a size win but a latency loss on CPU for single-request inference.</li>
+  <li>A deployed, publicly accessible Gradio Space with an advisory OOS warning and documented limitations.</li>
+</ul>
+
+<p>We emphasise the negative results. On Task B, no model approaches the project's 0.95 accuracy target, and the best OOS-F1 is 0.50. Reporting this plainly is more useful than presenting the benchmark number as if it transferred to the application.</p>
+
+<h2>II. Related Work</h2>
+
+<p><em>Text classification.</em> FastText [4] showed that a linear classifier over averaged word and n-gram embeddings is a strong, inexpensive baseline. Kim [5] introduced convolutional filters over word embeddings for sentence classification, and recurrent models based on LSTM [6] became the standard for sequence labelling and intent detection. Bidirectional LSTMs read the whole sentence in both directions, but they are sequential and slower to train than convolutions. DistilBERT [2] distils BERT [1] into a six-layer transformer and retains most of its accuracy at roughly half the parameters, which makes it attractive for local deployment.</p>
+
+<p><em>Intent classification and OOS.</em> CLINC150 [3] was introduced specifically because intent classifiers are often evaluated only on in-scope inputs. It provides a controlled OOS class and has become a standard benchmark. A parallel line of work studies OOS/OOD detection for neural networks. Hendrycks and Gimpel [9] observed that the maximum softmax probability is a surprisingly strong baseline; temperature scaling [7] improves the calibration of those probabilities; and the energy score [8] replaces the softmax with a log-sum-exp over logits and typically separates in- and out-of-distribution inputs better. Our work applies all three to the same checkpoints and reports both ranking (AUROC) and decision quality (OOS-F1) rather than only one of them.</p>
+
+<p><em>Efficiency and deployment.</em> Dynamic INT8 quantisation [13] stores weights in eight bits and quantises activations at runtime. It is attractive for CPU deployment because it needs no retraining, but its per-layer quantise/dequantise overhead can dominate at batch size one. We measure this directly instead of assuming a speedup. The application is built with PyTorch [10], the Hugging Face Transformers library [11], and Gradio [12].</p>
+
+<h2>III. Data and Preprocessing</h2>
+
+<figure class="wide">
+  <img src="figures/fig01_pipeline.png" alt="End-to-end pipeline">
+  <figcaption><span class="fignum">Fig. 1.</span> End-to-end pipeline. Audited Linux command/instruction pairs are parsed into 13 intents, deduplicated and leakage-filtered, split into train/validation/test, used to fine-tune DistilBERT, calibrated on validation OOS scores, and served through a Gradio Space on CPU.</figcaption>
+</figure>
+
+<h3>A. Task A: CLINC150</h3>
+
+<p>Task A uses the project's CLINC150 split [3]: 15,000 training utterances over 150 in-scope intents (100 per intent), 3,100 validation utterances (3,000 in-scope and 100 OOS), and 5,500 test utterances (4,500 in-scope and 1,000 OOS). No OOS example is used for training. This setting is relatively balanced by construction and has a large OOS test set, which makes its OOS estimates considerably more stable than those of Task B.</p>
+
+<h3>B. Task B: Audited Linux Commands</h3>
+
+<p>The Task B corpus consists of instruction/command pairs with operating-system, shell, and span-audit metadata. We keep only Linux/Bash rows and, in training, only rows whose span audit passes. The intent label is derived from the reference command, never from the natural-language instruction alone:</p>
+<ol>
+  <li>The command is tokenised with <code>shlex</code> and split into pipeline segments.</li>
+  <li>Prefixes (<code>sudo</code>, <code>nohup</code>, <code>env</code>, &hellip;) and environment assignments are skipped; shell built-ins such as <code>cd</code> and <code>echo</code> are ignored.</li>
+  <li>Each program is mapped to an intent (for example <code>find</code>/<code>locate</code> to <code>fs.search</code>, <code>chmod</code>/<code>chown</code> to <code>fs.permissions</code>, <code>kill</code>/<code>pkill</code> to <code>proc.kill</code>). Multi-program commands are resolved by a fixed priority order; <code>find -delete</code> is forced to <code>fs.delete</code>.</li>
+  <li>Commands whose leading program is an unsupported tool (for example <code>git</code>, <code>docker</code>, <code>ssh</code>) are placed in the OOS pool. OOS rows appear only in validation and test.</li>
+</ol>
+
+<p>The resulting rows are normalised, exact duplicates are removed, and instructions whose commands disagree on a label are dropped. A TF-IDF leakage filter then removes validation/test rows whose cosine similarity to any training row is at least 0.90. Intents with fewer than 40 training examples are dropped; all 13 survived. Hand-written general-domain requests (for example &ldquo;book me a flight to Paris&rdquo;) are added to the validation and test OOS pools to represent non-command out-of-scope input. Table I summarises the splits and Table II gives the per-intent counts.</p>
+
+<div class="keep">
+<table>
+<caption>Table I. Split statistics for the two tasks.</caption>
+<thead><tr><th class="l">Split</th><th>A rows</th><th>A OOS</th><th>B rows</th><th>B OOS</th></tr></thead>
+<tbody>
+<tr><td class="l">Train</td><td>15,000</td><td>0</td><td>13,191</td><td>0</td></tr>
+<tr><td class="l">Validation</td><td>3,100</td><td>100</td><td>2,840</td><td>206</td></tr>
+<tr><td class="l">Test</td><td>5,500</td><td>1,000</td><td>2,829</td><td>185</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="keep">
+<table>
+<caption>Table II. Task B label mapping and per-split counts. The order is the canonical id order used by every checkpoint.</caption>
+<thead><tr><th>id</th><th class="l">Intent</th><th>Train</th><th>Val</th><th>Test</th></tr></thead>
+<tbody>
+<tr><td>0</td><td class="l">archive.compress</td><td>519</td><td>98</td><td>104</td></tr>
+<tr><td>1</td><td class="l">fs.copy_move</td><td>1,065</td><td>237</td><td>195</td></tr>
+<tr><td>2</td><td class="l">fs.create</td><td>273</td><td>57</td><td>72</td></tr>
+<tr><td>3</td><td class="l">fs.delete</td><td>1,159</td><td>239</td><td>237</td></tr>
+<tr><td>4</td><td class="l">fs.list</td><td>574</td><td>102</td><td>109</td></tr>
+<tr><td>5</td><td class="l">fs.permissions</td><td>1,142</td><td>203</td><td>219</td></tr>
+<tr><td>6</td><td class="l">fs.search</td><td>3,993</td><td>785</td><td>832</td></tr>
+<tr><td>7</td><td class="l">fs.usage</td><td>191</td><td>45</td><td>42</td></tr>
+<tr><td>8</td><td class="l">proc.kill</td><td>50</td><td>4</td><td>10</td></tr>
+<tr><td>9</td><td class="l">proc.metrics</td><td>74</td><td>10</td><td>10</td></tr>
+<tr><td>10</td><td class="l">text.search</td><td>1,604</td><td>353</td><td>307</td></tr>
+<tr><td>11</td><td class="l">text.transform</td><td>2,010</td><td>391</td><td>417</td></tr>
+<tr><td>12</td><td class="l">text.view</td><td>537</td><td>110</td><td>90</td></tr>
+<tr class="rule"><td></td><td class="l">OOS</td><td>0</td><td>206</td><td>185</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Task B is strongly imbalanced: <code>fs.search</code> has 3,993 training examples while <code>proc.kill</code> has 50, a ratio of 79.9&times;. A model that always predicts the majority class would already obtain a misleadingly high accuracy, which is why we report macro-F1 alongside accuracy. The labels are rule-derived rather than human-annotated, so a residual amount of label noise is expected; the span audit reduces but does not eliminate it.</p>
+
+<h2>IV. Methodology</h2>
+
+<h3>A. Candidate Models</h3>
+
+<p>All models receive the same text splits and are trained only on in-scope training data.</p>
+<ul>
+  <li><strong>Logistic regression (reference).</strong> TF-IDF features with word unigrams and bigrams, sublinear term frequency, followed by a multinomial logistic-regression layer. It is a non-deep-learning reference and a strong sparse baseline.</li>
+  <li><strong>ANN (fastText-style) [4].</strong> A trainable embedding (128 dimensions), global average pooling, a 256-unit ReLU layer, dropout 0.3, and a 13-way output layer.</li>
+  <li><strong>CNN [5].</strong> An embedding layer followed by 128 one-dimensional filters of width 3, global max pooling, dropout 0.3, and a linear output layer.</li>
+  <li><strong>BiLSTM [6].</strong> An embedding layer, a bidirectional LSTM with 128 units per direction returning sequences, global max pooling, dropout 0.3, and a linear output layer.</li>
+  <li><strong>DistilBERT [2].</strong> The pre-trained <code>distilbert-base-uncased</code> encoder with a sequence-classification head, fine-tuned end to end.</li>
+</ul>
+
+<p>The Keras models use a <code>TextVectorization</code> layer adapted on training text only (20,000 tokens, sequence length 40), Adam at 10<sup>-3</sup>, batch size 64, unweighted sparse categorical cross-entropy, early stopping on validation loss with patience 3, and at most 20 epochs. DistilBERT uses WordPiece tokenisation with a maximum length of 128, AdamW at 5&times;10<sup>-5</sup>, weight decay 0.01, batch size 32, four epochs, a linear warm-up over 10% of steps, gradient clipping at 1.0, and class-weighted cross-entropy. The last point is a deliberate response to the imbalance in Task B; the Keras candidates did not use class weights, which is a confound discussed in Section VIII.</p>
+
+<h3>B. OOS Scoring and Threshold Selection</h3>
+
+<p>Let <span class="math"><em>z</em>(<em>x</em>) &isin; &#8477;<sup>13</sup></span> be the logits and <span class="math"><em>p</em><sub>i</sub> = exp(<em>z</em><sub>i</sub>) / &sum;<sub>j</sub> exp(<em>z</em><sub>j</sub>)</span> the softmax probabilities. The three scores are:</p>
+
+<div class="eq">MSP: &nbsp; <em>s</em><sub>MSP</sub>(<em>x</em>) = 1 &minus; max<sub>i</sub> <em>p</em><sub>i</sub> &nbsp;&nbsp;&nbsp; (1)<span class="num"></span></div>
+<div class="eq">Temperature: &nbsp; <em>p</em><sub>i</sub>(<em>T</em>) = exp(<em>z</em><sub>i</sub>/<em>T</em>) / &sum;<sub>j</sub> exp(<em>z</em><sub>j</sub>/<em>T</em>) &nbsp;&nbsp;&nbsp; (2)</div>
+<div class="eq">Energy: &nbsp; <em>s</em><sub>E</sub>(<em>x</em>) = &minus; log &sum;<sub>j</sub> exp(<em>z</em><sub>j</sub>) &nbsp;&nbsp;&nbsp; (3)</div>
+
+<p>All three scores are oriented so that a larger value means &ldquo;more out of scope&rdquo;. The temperature <em>T</em> is fitted on in-scope validation logits by minimising negative log-likelihood [7]. For each score, the threshold &tau; is chosen on the validation split to maximise OOS-F1, and the same &tau; is then applied to the test split. This is the E1/E2/E3 protocol of the project notebook; E4 repeats the protocol after INT8 quantisation. No test label is used for model or threshold selection.</p>
+
+<h3>C. Metrics</h3>
+
+<p>In-scope quality is measured by accuracy and macro-averaged F1. OOS quality is measured by OOS precision, recall and F1 at the selected threshold, by AUROC (threshold-free ranking), and by FPR at 95% true-positive rate (FPR95). Calibration is measured by expected calibration error (ECE) over 15 bins,</p>
+
+<div class="eq">ECE = &sum;<sub>b</sub> (|<em>B</em><sub>b</sub>|/<em>n</em>) |acc(<em>B</em><sub>b</sub>) &minus; conf(<em>B</em><sub>b</sub>)|, &nbsp;&nbsp;&nbsp; (4)</div>
+
+<p class="noindent">where <em>B</em><sub>b</sub> is the set of predictions whose confidence falls in bin <em>b</em>. We also report coverage and selective risk: the fraction of inputs accepted at &tau; and the error rate among accepted inputs. These matter because a high AUROC can coexist with a poor operating point.</p>
+
+<h3>D. Quantisation and Deployment</h3>
+
+<p>Dynamic INT8 quantisation [13] is applied to the linear layers after training, with activations quantised at runtime. We compare FP32 and INT8 checkpoints on size, single-request CPU latency (1 thread, 100 inputs, 30 warm-up iterations, 300 measured repetitions), memory, accuracy, and ECE. The selected Task-B checkpoint is packaged with its tokenizer and a Gradio interface [12]. The application computes the energy score and compares it with the validation-derived &tau; = &minus;4.3040; the warning is advisory and the predicted intent is always shown.</p>
+
+<h2>V. Experimental Setup</h2>
+
+<p>All experiments use seeds 42, 43, and 44 where the implementation is stochastic; the logistic-regression reference is deterministic and is run once. Task A and Task B use their own train/validation/test splits. DistilBERT is trained with PyTorch [10] on Apple Silicon (MPS), and all latency measurements are CPU-only with one thread, which matches the eventual Space runtime. The project's deployment targets are accuracy &ge; 0.95, AUROC &ge; 0.95, ECE &le; 0.02, p50 latency &le; 50 ms, and checkpoint size &le; 150 MB. We report them as targets, not as assumptions: not every model or task meets them.</p>
+
+<h2>VI. Results and Discussion</h2>
+
+<h3>A. Task A: CLINC150</h3>
+
+<p>Table III and Fig. 2 summarise Task A. DistilBERT is clearly best: 0.958&plusmn;0.001 accuracy, 0.958&plusmn;0.001 macro-F1, 0.969&plusmn;0.001 energy AUROC, and 0.0077 E2 ECE. It is the only family that comfortably exceeds the 0.95 accuracy target, and it also exceeds the 0.95 AUROC target with the energy score. The gap to the next-best model is about five accuracy points, which is large relative to the seed standard deviation (&plusmn;0.001). The CNN and logistic regression are statistically indistinguishable at roughly 0.909, the ANN follows at 0.903, and the BiLSTM is worst at 0.882 despite having more parameters than the CNN or ANN. The BiLSTM's sequential inductive bias does not compensate for its slower optimisation on this data size.</p>
+
+<p>INT8 quantisation costs only 0.30 accuracy points (0.9581 to 0.9551) and 0.41 AUROC points while halving the checkpoint, which is an excellent size/quality trade on Task A. Its latency behaviour is analysed separately in Section VI-E.</p>
+
+<div class="wide keep">
+<table class="widetab">
+<caption>Table III. Task A (CLINC150) test results. Values are mean&plusmn;std over three seeds where applicable; the LogReg reference and INT8 are single runs. AUROC is for the E3 energy score; ECE is for E2.</caption>
+<thead><tr><th class="l">Model</th><th>Params</th><th>Accuracy</th><th>Macro-F1</th><th>E1 AUROC</th><th>E3 AUROC</th><th>E2 ECE</th><th>Size (MB)</th></tr></thead>
+<tbody>
+<tr><td class="l">LogReg (TF-IDF)</td><td>4.63 M</td><td>0.9098</td><td>0.9091</td><td>0.9245</td><td>0.9082</td><td>0.0185</td><td>&mdash;</td></tr>
+<tr><td class="l">ANN (fastText-style)</td><td>0.74 M</td><td>0.9027&plusmn;0.0028</td><td>0.9022&plusmn;0.0031</td><td>0.9304&plusmn;0.0021</td><td>0.9114&plusmn;0.0028</td><td>0.0166&plusmn;0.0020</td><td>8.6</td></tr>
+<tr><td class="l">CNN (Conv1D)</td><td>0.74 M</td><td>0.9091&plusmn;0.0012</td><td>0.9091&plusmn;0.0012</td><td>0.9310&plusmn;0.0021</td><td>0.9148&plusmn;0.0027</td><td>0.0139&plusmn;0.0006</td><td>8.6</td></tr>
+<tr><td class="l">BiLSTM</td><td>0.97 M</td><td>0.8819&plusmn;0.0037</td><td>0.8811&plusmn;0.0038</td><td>0.8913&plusmn;0.0010</td><td>0.8598&plusmn;0.0029</td><td>0.0177&plusmn;0.0006</td><td>11.2</td></tr>
+<tr><td class="l">DistilBERT FP32</td><td>67.07 M</td><td><strong>0.9581&plusmn;0.0012</strong></td><td><strong>0.9578&plusmn;0.0012</strong></td><td><strong>0.9588&plusmn;0.0012</strong></td><td><strong>0.9692&plusmn;0.0010</strong></td><td><strong>0.0077&plusmn;0.0010</strong></td><td>255.9</td></tr>
+<tr><td class="l">DistilBERT INT8</td><td>67.07 M</td><td>0.9551</td><td>0.9547</td><td>0.9549</td><td>0.9651</td><td>0.0082</td><td>132.4</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+  <img src="figures/fig02_taskA.png" alt="Task A model comparison">
+  <figcaption><span class="fignum">Fig. 2.</span> Task A (CLINC150): accuracy, macro-F1, and E3 energy AUROC by model. DistilBERT leads on all three; the BiLSTM trails despite being larger than the CNN and ANN.</figcaption>
+</figure>
+
+<h3>B. Task B: Linux Commands</h3>
+
+<p>Table IV and Fig. 3 show the application results. The picture is very different. Every model except the ANN clusters between 0.81 and 0.84 accuracy, and the best seed-44 DistilBERT reaches 0.8446 accuracy with 0.8025 macro-F1. The 0.95 accuracy target is not met by any model, and the 0.95 AUROC target is met only by the logistic-regression reference, whose energy AUROC is 0.9100. The ANN collapses to 0.698 accuracy and 0.385 macro-F1: average pooling over 128-dimensional embeddings cannot represent the fine-grained, heavily imbalanced intent set, and it was trained without class weights.</p>
+
+<figure>
+  <img src="figures/fig03_taskB.png" alt="Task B model comparison">
+  <figcaption><span class="fignum">Fig. 3.</span> Task B (Linux commands): accuracy, macro-F1, and E3 AUROC by model. All models except the ANN cluster near 0.84 accuracy; macro-F1 is substantially lower because of class imbalance.</figcaption>
+</figure>
+
+<p>Two observations deserve emphasis. First, the transformer's advantage almost disappears on Task B: 0.8433 mean accuracy versus 0.8411 for logistic regression, a difference well inside one standard deviation. Pre-training helps, but it cannot manufacture separability that the data does not contain. Second, macro-F1 is much lower than accuracy for every model, which is the signature of majority-class bias under the 79.9&times; imbalance. The DistilBERT confusion matrix in Fig. 4 shows that the rare classes (<code>proc.kill</code>, <code>proc.metrics</code>, <code>fs.usage</code>) are absorbed by nearby frequent classes. The ANN's OOS AUROC (0.816) is also the weakest, consistent with its poor in-scope representation.</p>
+
+<div class="wide keep">
+<table class="widetab">
+<caption>Table IV. Task B (Linux commands) test results. Values are mean&plusmn;std over three seeds where applicable. AUROC is E3; ECE is E2.</caption>
+<thead><tr><th class="l">Model</th><th>Params</th><th>Accuracy</th><th>Macro-F1</th><th>E1 AUROC</th><th>E3 AUROC</th><th>E2 ECE</th><th>Size (MB)</th></tr></thead>
+<tbody>
+<tr><td class="l">LogReg (TF-IDF)</td><td>0.42 M</td><td>0.8411</td><td>0.7952</td><td>0.8695</td><td><strong>0.9100</strong></td><td>0.0326</td><td>&mdash;</td></tr>
+<tr><td class="l">ANN (fastText-style)</td><td>0.80 M</td><td>0.6979&plusmn;0.0031</td><td>0.3853&plusmn;0.0070</td><td>0.8044&plusmn;0.0112</td><td>0.8157&plusmn;0.0085</td><td>0.1313&plusmn;0.0029</td><td>9.3</td></tr>
+<tr><td class="l">CNN (Conv1D)</td><td>0.82 M</td><td>0.8425&plusmn;0.0009</td><td>0.7855&plusmn;0.0030</td><td>0.8343&plusmn;0.0050</td><td>0.8346&plusmn;0.0124</td><td>0.0255&plusmn;0.0066</td><td>9.5</td></tr>
+<tr><td class="l">BiLSTM</td><td>1.03 M</td><td>0.8134&plusmn;0.0027</td><td>0.7461&plusmn;0.0218</td><td>0.8212&plusmn;0.0049</td><td>0.8004&plusmn;0.0092</td><td>0.0220&plusmn;0.0042</td><td>12.0</td></tr>
+<tr><td class="l">DistilBERT FP32</td><td>66.96 M</td><td><strong>0.8433&plusmn;0.0029</strong></td><td><strong>0.8006&plusmn;0.0015</strong></td><td>0.8233&plusmn;0.0102</td><td>0.8623&plusmn;0.0262</td><td>0.0247&plusmn;0.0036</td><td>255.5</td></tr>
+<tr><td class="l">DistilBERT INT8</td><td>66.96 M</td><td>0.8396</td><td>0.7974</td><td>0.8230</td><td>0.8391</td><td>0.0142</td><td>132.3</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+  <img src="figures/fig08_confusion.png" alt="Confusion matrix">
+  <figcaption><span class="fignum">Fig. 4.</span> Row-normalised confusion matrix of the deployed seed-44 DistilBERT on in-scope Task B test examples. The rare classes (<code>proc.kill</code>, <code>proc.metrics</code>, <code>fs.usage</code>) are largely absorbed by neighbouring frequent classes, which explains the gap between accuracy and macro-F1.</figcaption>
+</figure>
+
+<h3>C. Seed Selection for the Deployed Model</h3>
+
+<p>Because the DistilBERT runs differ only by random seed, the deployment choice must be made on validation metrics. Table V and Fig. 5 report them. Seed 44 has the best validation accuracy (0.8352 vs 0.8318 and 0.8314), the best validation macro-F1 (0.8105 vs 0.7918 and 0.7911), and the best validation energy AUROC (0.9213 vs 0.8620 and 0.8787). Its validation loss at the selected epoch is also the lowest (0.5777). On the held-out test set it has the best macro-F1 (0.8025), although seed 42 has a marginally higher test accuracy (0.8461 vs 0.8446). We deliberately do not use that test difference to override the validation choice: selecting on test would invalidate the test estimate. Fig. 6 shows that seed 44 peaks at epoch 3 and then overfits, while seeds 42 and 43 improve monotonically to epoch 4.</p>
+
+<div class="keep">
+<table>
+<caption>Table V. Seed selection for Model B DistilBERT. Validation columns drive the choice; test columns are reported for transparency.</caption>
+<thead><tr><th>Seed</th><th>Val acc</th><th>Val macro-F1</th><th>Val E3 AUROC</th><th>Test acc</th><th>Test macro-F1</th></tr></thead>
+<tbody>
+<tr><td>42</td><td>0.8318</td><td>0.7918</td><td>0.8620</td><td>0.8461</td><td>0.8005</td></tr>
+<tr><td>43</td><td>0.8314</td><td>0.7911</td><td>0.8787</td><td>0.8393</td><td>0.7989</td></tr>
+<tr><td><strong>44</strong></td><td><strong>0.8352</strong></td><td><strong>0.8105</strong></td><td><strong>0.9213</strong></td><td>0.8446</td><td><strong>0.8025</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+  <img src="figures/fig04_seeds.png" alt="Seed comparison">
+  <figcaption><span class="fignum">Fig. 5.</span> Validation metrics for the three Model B DistilBERT seeds. Seed 44 leads on all three and is selected for deployment.</figcaption>
+</figure>
+
+<figure>
+  <img src="figures/fig07_curves_B.png" alt="Training curves">
+  <figcaption><span class="fignum">Fig. 6.</span> Validation accuracy and loss per epoch for the three seeds. Seed 44 peaks at epoch 3; the others keep improving to epoch 4.</figcaption>
+</figure>
+
+<h3>D. OOS Detection and Calibration</h3>
+
+<p>Table VI, Fig. 7, and Fig. 8 evaluate the three OOS scores on the deployed seed-44 checkpoint. Energy is the best ranker: AUROC 0.899 on test versus 0.843 for temperature-scaled MSP and 0.837 for raw MSP. At the validation-selected threshold (&tau; = &minus;4.3040) it achieves 0.543 OOS-F1 on validation and 0.500 on test, compared with 0.348 and 0.365 for the MSP variants. Temperature scaling does what it is supposed to do for calibration: ECE falls from 0.063 to 0.028, and the reliability diagram in Fig. 8 moves closer to the diagonal. It does not improve OOS ranking much, because a monotone rescaling of the softmax cannot change the order of MSP scores&mdash;the small difference comes from threshold selection, not from re-ranking.</p>
+
+<p>The absolute OOS numbers are modest. An OOS-F1 of 0.50 means that, at the operating point, roughly half of the OOS examples are rejected while the precision/recall balance remains limited. The validation OOS pool has only 206 examples, so &tau; itself is noisy, and the general-domain OOS requests differ from the unsupported-command OOS requests. We therefore implement OOS as an advisory warning in the deployed app, clearly labelled as heuristic, rather than as a hard gate. The model always predicts one of the 13 classes; there is no fourteenth OOS output.</p>
+
+<div class="keep">
+<table>
+<caption>Table VI. OOS scores for the deployed Model B seed-44 DistilBERT. Threshold &tau; is selected on validation; all other columns are test except the validation OOS-F1.</caption>
+<thead><tr><th class="l">Score</th><th>T</th><th>&tau;</th><th>Val OOS-F1</th><th>AUROC</th><th>OOS-F1</th><th>ECE</th></tr></thead>
+<tbody>
+<tr><td class="l">E1: raw MSP</td><td>1.000</td><td>0.2810</td><td>0.416</td><td>0.837</td><td>0.348</td><td>0.063</td></tr>
+<tr><td class="l">E2: temp. MSP</td><td>1.217</td><td>0.5160</td><td>0.433</td><td>0.843</td><td>0.365</td><td><strong>0.028</strong></td></tr>
+<tr><td class="l">E3: energy</td><td>1.000</td><td>&minus;4.3040</td><td><strong>0.543</strong></td><td><strong>0.899</strong></td><td><strong>0.500</strong></td><td>0.063</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+  <img src="figures/fig05_roc.png" alt="ROC curves for OOS scores">
+  <figcaption><span class="fignum">Fig. 7.</span> OOS ROC curves on the Model B seed-44 test split. The energy score separates OOS from in-scope requests better than either MSP variant.</figcaption>
+</figure>
+
+<figure>
+  <img src="figures/fig06_reliability.png" alt="Reliability diagram">
+  <figcaption><span class="fignum">Fig. 8.</span> Reliability diagram on in-scope test data. Temperature scaling (E2) reduces ECE from 0.063 to 0.028 but does not change the MSP ranking.</figcaption>
+</figure>
+
+<h3>E. Efficiency: FP32 versus INT8</h3>
+
+<p>Table VII and Fig. 9 give the single-request CPU benchmark. Dynamic INT8 halves the checkpoint (255.5 to 132.3 MB) and improves ECE (0.0269 to 0.0142) at a small accuracy cost (0.8461 to 0.8396), but it is dramatically slower: 301.5 ms p50 versus 6.29 ms for FP32, a factor of about 48. At batch size one the per-layer quantise/dequantise overhead dominates the cheaper arithmetic, so the theoretical compute saving is not realised. Memory is essentially unchanged (657 vs 668 MB) because the FP32 model is also resident during execution. The FP32 model meets the 50 ms latency target and the INT8 model does not; neither meets the 150 MB size target in FP32, while INT8 does. If the size constraint dominates, INT8 is viable; if latency dominates, FP32 is the correct choice. For this application latency and simplicity dominate, so the Space serves FP32.</p>
+
+<div class="keep">
+<table>
+<caption>Table VII. Efficiency of the deployed architecture (Model B, seed 42 benchmark): CPU, 1 thread, batch 1, 300 repetitions.</caption>
+<thead><tr><th class="l">Precision</th><th>Size (MB)</th><th>p50 (ms)</th><th>Acc</th><th>Macro-F1</th><th>ECE</th></tr></thead>
+<tbody>
+<tr><td class="l">FP32</td><td>255.5</td><td><strong>6.29</strong></td><td><strong>0.8461</strong></td><td><strong>0.8005</strong></td><td>0.0269</td></tr>
+<tr><td class="l">INT8 (dynamic)</td><td><strong>132.3</strong></td><td>301.51</td><td>0.8396</td><td>0.7974</td><td><strong>0.0142</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+  <img src="figures/fig09_efficiency.png" alt="Efficiency comparison">
+  <figcaption><span class="fignum">Fig. 9.</span> Dynamic INT8 halves checkpoint size but increases single-request CPU latency by roughly 48&times; (log scale on the right panel).</figcaption>
+</figure>
+
+<h3>F. Why Task B Is Harder</h3>
+
+<p>The gap between Task A (0.958) and Task B (0.844) is not a single-cause failure. Four factors are visible in the artifacts. (i) <em>Label granularity and noise:</em> the 13 Task-B intents overlap in natural language (&ldquo;search files&rdquo; may be <code>fs.search</code>, <code>fs.list</code>, or <code>text.search</code>), and labels come from command parsing rather than human annotation. (ii) <em>Imbalance:</em> the rarest intent has 50 training examples against 3,993 for the most frequent, and macro-F1 suffers accordingly. (iii) <em>Data size:</em> 13,191 examples is small for fine-tuning a 67 M-parameter transformer; Task A has more examples per class and a cleaner class structure. (iv) <em>OOS heterogeneity:</em> Task-B OOS mixes unsupported commands with open-domain requests, two distributions that a single energy threshold cannot separate equally well. The ANN result is a fifth, implementation-level factor: unweighted cross-entropy with a low-capacity pooled representation fails badly under imbalance.</p>
+
+<h2>VII. Deployment</h2>
+
+<p>The selected checkpoint (Model B, seed 44) is deployed as a public Gradio Space at<br>
+<code>https://huggingface.co/spaces/maisum77/Intent_detection_and_Out_Of_Scoop_classification</code>. The Space contains the FP32 <code>model.safetensors</code> (267.9 MB), the tokenizer and configuration, <code>app.py</code>, <code>requirements.txt</code>, and a model card. Inference runs on CPU, which is sufficient for a 67 M-parameter model and avoids GPU scheduling. The app accepts a command or a natural-language request, displays the top-3 intents with softmax confidences, and shows the energy score against &tau; = &minus;4.3040 with an explicit &ldquo;out-of-scope warning&rdquo; when the threshold is crossed. Table VIII shows live responses from the deployed endpoint.</p>
+
+<div class="keep">
+<table>
+<caption>Table VIII. Live responses from the deployed Space.</caption>
+<thead><tr><th class="l">Input</th><th class="l">Intent</th><th>Conf.</th><th>OOS</th></tr></thead>
+<tbody>
+<tr><td class="l">find every log file older than 7 days</td><td class="l">fs.search</td><td>96.8%</td><td>no</td></tr>
+<tr><td class="l">compress the reports folder into reports.zip</td><td class="l">archive.compress</td><td>99.2%</td><td>no</td></tr>
+<tr><td class="l">kill the process using port 8080</td><td class="l">proc.kill</td><td>99.4%</td><td>no</td></tr>
+<tr><td class="l">show disk usage of the home partition</td><td class="l">fs.usage</td><td>99.0%</td><td>no</td></tr>
+<tr><td class="l">what is the weather in Lahore today</td><td class="l">text.transform</td><td>32.3%</td><td>yes</td></tr>
+<tr><td class="l">book me a flight to Paris</td><td class="l">fs.list</td><td>28.4%</td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The examples illustrate both the utility and the limit of the OOS warning. Low-confidence predictions on general-domain requests are flagged, while confident command-like requests are accepted. A user should not rely on the flag to prevent a destructive action: the model has no notion of danger, and a confidently wrong in-scope prediction (for example <code>fs.delete</code> instead of <code>fs.list</code>) would pass the energy gate. The Space is a demonstration, not a safety-certified component.</p>
+
+<h2>VIII. Limitations and Future Work</h2>
+
+<p><em>Label quality.</em> Task-B labels are derived from commands by rules. A command can legitimately exercise more than one intent, and the priority order is a design choice. A human-annotated audit subset would let us estimate label noise instead of only acknowledging it.</p>
+
+<p><em>Imbalance.</em> Macro-F1 remains close to 0.80 while accuracy is 0.84, and the rare classes are the weakest. Class weighting helped DistilBERT but did not solve the problem. Focal loss, per-class thresholds, or targeted collection of rare-intent examples are natural next steps.</p>
+
+<p><em>OOS evaluation.</em> The validation OOS pool is small (206 examples for Task B), and the test OOS distribution differs from it. OOS-F1 0.50 is not sufficient for a hard rejection policy. Future work should evaluate conformal prediction or a dedicated OOS classifier trained on held-out OOS data, and should report risk&ndash;coverage curves at the deployed threshold rather than a single point.</p>
+
+<p><em>Comparability.</em> The Keras candidates and DistilBERT differ in tokenisation, sequence length, and loss weighting (unweighted versus class-weighted). This is realistic for a model-family comparison but means that part of the gap is attributable to the pipeline, not only to the architecture. A fully crossed ablation would isolate the effect.</p>
+
+<p><em>Efficiency.</em> Dynamic INT8 is slower at batch one on CPU. ONNX Runtime, static quantisation, or batching would be needed before quantisation becomes a latency win. The current Space serves FP32.
+
+<em>Scope.</em> The system is trained on Linux/Bash text only. It should not be assumed to transfer to PowerShell, macOS shells, or other languages, and the confidence is uncalibrated in the deployed app (temperature scaling is evaluated but not applied to the displayed probability).</p>
+
+<h2>IX. Conclusion</h2>
+
+<p>We compared classical, convolutional, recurrent, and transformer models for intent classification and OOS detection on a public benchmark and an audited Linux command dataset. DistilBERT is the clear winner on CLINC150 (0.958 accuracy, 0.969 energy AUROC) and meets the project's accuracy and AUROC targets there. On the Linux dataset no model approaches 0.95 accuracy; the best deployed model reaches 0.8446 accuracy and 0.8025 macro-F1. Energy scoring is the most useful OOS score (AUROC 0.899) but its OOS-F1 of 0.50 makes it suitable only as an advisory warning. Dynamic INT8 halves model size but is about 48&times; slower on CPU at batch one, so FP32 is deployed. The result is a working, documented Gradio Space with an honest account of where the model is reliable and where it is not. The main lesson is that benchmark success does not transfer automatically to an imbalanced, application-specific command distribution; closing that gap requires better labels, more rare-class data, and a stronger OOS decision rule.</p>
+
+<h2>Acknowledgment</h2>
+<p class="noindent">The authors thank the CS455 course staff for feedback on the project. The deployed model and the figures in this paper were produced from the project repository; no checkpoint was retrained for the paper.</p>
+
+<div class="refs">
+<h2>References</h2>
+<ol>
+  <li>J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, &ldquo;BERT: Pre-training of deep bidirectional transformers for language understanding,&rdquo; in <em>Proc. NAACL-HLT</em>, 2019, pp. 4171&ndash;4186.</li>
+  <li>V. Sanh, L. Debut, J. Chaumond, and T. Wolf, &ldquo;DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter,&rdquo; in <em>Proc. NeurIPS EMC&sup2; Workshop</em>, 2019.</li>
+  <li>S. Larson, A. Mahendran, J. J. Peper, C. Clarke, A. Lee, P. Hill, K. Kummerfeld, K. Hasegawa, L. Inoue, Y. Li, and S. Pradhan, &ldquo;An evaluation dataset for intent classification and out-of-scope prediction,&rdquo; in <em>Proc. EMNLP-IJCNLP</em>, 2019, pp. 1311&ndash;1316.</li>
+  <li>A. Joulin, E. Grave, P. Bojanowski, and T. Mikolov, &ldquo;Bag of tricks for efficient text classification,&rdquo; in <em>Proc. EACL</em>, 2017, pp. 427&ndash;431.</li>
+  <li>Y. Kim, &ldquo;Convolutional neural networks for sentence classification,&rdquo; in <em>Proc. EMNLP</em>, 2014, pp. 1746&ndash;1751.</li>
+  <li>S. Hochreiter and J. Schmidhuber, &ldquo;Long short-term memory,&rdquo; <em>Neural Computation</em>, vol. 9, no. 8, pp. 1735&ndash;1780, 1997.</li>
+  <li>C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, &ldquo;On calibration of modern neural networks,&rdquo; in <em>Proc. ICML</em>, 2017, pp. 1321&ndash;1330.</li>
+  <li>W. Liu, X. Wang, J. Owens, and Y. Li, &ldquo;Energy-based out-of-distribution detection,&rdquo; in <em>Proc. NeurIPS</em>, 2020, pp. 21464&ndash;21475.</li>
+  <li>D. Hendrycks and K. Gimpel, &ldquo;A baseline for detecting misclassified and out-of-distribution examples in neural networks,&rdquo; in <em>Proc. ICLR</em>, 2017.</li>
+  <li>A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga, A. Desmaison, A. K&ouml;pf, E. Yang, Z. DeVito, M. Raison, A. Tejani, S. Chilamkurthy, B. Steiner, L. Fang, J. Bai, and S. Chintala, &ldquo;PyTorch: An imperative style, high-performance deep learning library,&rdquo; in <em>Proc. NeurIPS</em>, 2019, pp. 8024&ndash;8035.</li>
+  <li>T. Wolf, L. Debut, V. Sanh, J. Chaumond, C. Delangue, A. Moi, P. Cistac, T. Rault, R. Louf, M. Funtowicz, J. Davison, S. Shleifer, P. von Platen, C. Ma, Y. Jernite, J. Plu, C. Xu, T. Le Scao, S. Gugger, M. Drame, Q. Lhoest, and A. Rush, &ldquo;Transformers: State-of-the-art natural language processing,&rdquo; in <em>Proc. EMNLP: System Demonstrations</em>, 2020, pp. 38&ndash;45.</li>
+  <li>A. Abid, A. Abdalla, A. Abid, D. Khan, A. Alfozan, and J. Zou, &ldquo;Gradio: Hassle-free sharing and testing of ML models in the wild,&rdquo; <em>arXiv:1906.02569</em>, 2019.</li>
+  <li>B. Jacob, S. Kligys, B. Chen, M. Zhu, M. Tang, A. Howard, H. Adam, and D. Kalenichenko, &ldquo;Quantization and training of neural networks for efficient integer-arithmetic-only inference,&rdquo; in <em>Proc. CVPR</em>, 2018, pp. 2704&ndash;2713.</li>
+</ol>
+</div>
+
+</div>
+</body>
+</html>
