@@ -131,12 +131,12 @@ Task B labels are rule-derived from commands, not human-annotated, so residual l
 
 ## 9. Contributions
 
-| Member | Registration ID | Main contributions |
-|---|---|---|
-| Maisum Abbas | F2024CS023 | |
-| Muhammad Aon Raffay | F2024CS005 | |
-| Muhammad Umair Nadeem | F2024CS043 | |
-| Qasim Shakeel | F2024CS027 | |
+| Member | Registration ID | 
+|---|---|
+| Maisum Abbas | F2024CS023 | 
+| Muhammad Aon Raffay | F2024CS005 | 
+| Muhammad Umair Nadeem | F2024CS043 | 
+| Qasim Shakeel | F2024CS027 | 
 
 *(Fill in each member's actual contributions — data pipeline, training, evaluation, deployment, report — before submitting.)*
 
